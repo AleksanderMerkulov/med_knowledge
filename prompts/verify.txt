@@ -1,0 +1,1 @@
+Check if the exact quotation and main chunk support ALL aspects of statement and flat knowledge, including population, direction, numbers, comparator, timing, dose, negation, and explicitly stated evidence grades. Return {"supported":true or false,"reason":"..."}. No inference from outside source.

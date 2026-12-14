@@ -1,0 +1,25 @@
+[build-system]
+requires=["setuptools>=69"]
+build-backend="setuptools.build_meta"
+
+[project]
+name="scipdf-paddle-grobid-hybrid"
+version="0.8.0"
+description="PaddleOCR + GROBID + v7 hierarchical structure-first semantic-boundary chunking"
+requires-python=">=3.11"
+dependencies=[
+  "lxml>=5.2","requests>=2.31","typer>=0.12","pydantic>=2.7","numpy>=1.26","PyMuPDF>=1.24","sentence-transformers>=3.0"
+]
+
+[project.optional-dependencies]
+dev=["pytest>=8"]
+paddle=["paddleocr[doc-parser]>=3.5,<4","paddlepaddle==3.2.0","Pillow>=10"]
+
+[project.scripts]
+scipdf-chunks="scipdf_chunks.cli:app"
+
+[tool.setuptools.packages.find]
+where=["src"]
+
+[tool.pytest.ini_options]
+pythonpath=["src"]

@@ -1,0 +1,1 @@
+{% extends 'core/base.html' %}{% block content %}<h1 class="h3">Метаданные · {{document.filename}}</h1>{% if error %}<div class="alert alert-danger">{{error}}</div>{% endif %}<form method="post">{% csrf_token %}<textarea class="form-control mb-3" name="metadata" rows="16">{{data}}</textarea><button class="btn btn-primary">Сохранить</button></form>{% endblock %}

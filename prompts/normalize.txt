@@ -1,0 +1,1 @@
+Return {"duplicates":[{"claim_ids":[...],"reason":"..."}],"conflicts":[{"claim_ids":[...],"reason":"..."}]}. Duplicate only semantically identical claims with the same population, dose, conditions, timing, direction, and outcomes. Mark possible contradictions only in comparable clinical contexts. Do not resolve disagreements or introduce facts.

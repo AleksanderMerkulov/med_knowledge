@@ -1,0 +1,6 @@
+Django>=5.2,<5.3
+python-dotenv>=1,<2
+openai>=1.68,<3
+pydantic>=2.7,<3
+jsonschema>=4.22,<5
+-e ./vendor/scipdf

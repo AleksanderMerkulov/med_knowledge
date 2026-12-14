@@ -1,0 +1,1 @@
+Review proposed graph as a projection of flat schema. Verify that every edge is an exact property of its source knowledge item and qualifiers remain bound to that claim. Return {"valid":true or false,"notes":"..."}. No new facts or relations.

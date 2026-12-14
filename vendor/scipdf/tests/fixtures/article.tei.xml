@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="en">
+ <teiHeader>
+  <fileDesc><titleStmt><title coords="1,50,40,400,20">Synthetic distal radius study</title><author><persName><forename>Alice</forename><surname>Smith</surname></persName></author></titleStmt><publicationStmt><p>Demo</p></publicationStmt><sourceDesc><biblStruct><idno type="DOI">10.0000/demo</idno></biblStruct></sourceDesc></fileDesc>
+  <profileDesc><abstract><p coords="1,50,100,500,40"><s coords="1,50,100,500,15">This study compared two immobilization strategies.</s><s coords="1,50,120,500,15">The primary outcome was functional recovery.</s></p></abstract></profileDesc>
+ </teiHeader>
+ <text xml:lang="en"><body>
+  <div><head coords="1,50,180,300,15">Methods</head>
+   <p coords="1,50,210,500,60"><s coords="1,50,210,500,15">Adults with distal radius fractures were randomized to treatment A or treatment B.</s><s coords="1,50,230,500,15">Follow-up was performed at six weeks.</s><s coords="1,50,250,500,15">Pain and function were recorded.</s></p>
+  </div>
+  <div><head coords="2,50,80,300,15">Results</head>
+   <p coords="2,50,110,500,70"><s coords="2,50,110,500,15">Functional scores improved in both groups.</s><s coords="2,50,130,500,15">Treatment A produced lower pain scores at six weeks.</s><s coords="2,50,150,500,15">Complication rates were similar.</s><s coords="2,50,170,500,15">No serious adverse events were observed.</s></p>
+   <figure type="table" coords="2,50,260,500,120"><head>Table 1. Outcomes</head><table><row><cell>Group</cell><cell>N</cell><cell>Pain</cell></row><row><cell>A</cell><cell>40</cell><cell>2.1</cell></row><row><cell>B</cell><cell>41</cell><cell>3.4</cell></row></table></figure>
+  </div>
+  <div><head coords="3,50,80,300,15">Discussion</head>
+   <p coords="3,50,110,500,50"><s coords="3,50,110,500,15">The observed difference may be clinically relevant.</s><s coords="3,50,130,500,15">Larger studies are required before changing practice.</s></p>
+  </div>
+ </body></text>
+</TEI>
