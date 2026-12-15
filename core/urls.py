@@ -1,6 +1,10 @@
 from django.urls import path
-from . import views
+from . import views, kr_views
 urlpatterns=[
+    path('projects/<int:pk>/recommendations/',kr_views.recommendations,name='recommendations'),
+    path('recommendations/<int:pk>/',kr_views.kr_run,name='kr_run'),
+    path('recommendations/<int:pk>/json/',kr_views.kr_json,name='kr_json'),
+    path('recommendations/<int:pk>/cancel/',kr_views.kr_cancel,name='kr_cancel'),
     path('',views.home,name='home'),
     path('documents/',views.library,name='library'),
     path('documents/<int:pk>/pdf/',views.pdf,name='pdf'),
@@ -16,6 +20,9 @@ urlpatterns=[
     path('results/<int:pk>/edit/',views.edit_chunks,name='edit_chunks'),
     path('results/<int:pk>/activate/',views.activate,name='activate'),
     path('results/<int:pk>/json/',views.result_json,name='result_json'),
+    path('results/<int:pk>/transform/',views.transform_chunk,name='transform_chunk'),
+    path('results/<int:pk>/decision/',views.normalization_decision,name='normalization_decision'),
+    path('results/<int:pk>/compare/',views.compare_versions,name='compare_versions'),
     path('runs/<int:pk>/',views.run,name='run'),
     path('runs/<int:pk>/cancel/',views.cancel,name='cancel'),
 ]

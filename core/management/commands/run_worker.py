@@ -2,7 +2,7 @@ import time
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-from core.models import PipelineRun, ProcessingLog, StageHead
+from core.models import PipelineRun, ProcessingLog, StageHead, RecommendationRun
 from services.extraction import extract
 from services.versions import save_version
 
@@ -14,6 +14,14 @@ class Command(BaseCommand):
         while True:
             job=PipelineRun.objects.filter(status='QUEUED').order_by('pk').first()
             if not job:
+                kr=RecommendationRun.objects.filter(status='QUEUED').order_by('pk').first()
+                if kr:
+                    from services.kr_runner import run_recommendation
+                    self.stdout.write(f'KR #{kr.pk}: started')
+                    run_recommendation(kr)
+                    kr.refresh_from_db(); self.stdout.write(f'KR #{kr.pk}: {kr.status}')
+                    if opts['once']: return
+                    continue
                 if opts['once']: return
                 time.sleep(2); continue
             if not PipelineRun.objects.filter(pk=job.pk,status='QUEUED').update(status='RUNNING',started_at=timezone.now()): continue

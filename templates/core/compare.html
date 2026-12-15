@@ -1,0 +1,3 @@
+{% extends 'core/base.html' %}{% block content %}<a href="{% url 'result' result.pk %}">← Назад к результату</a><h1 class="h3">Сравнение v{{ other.version }} → v{{ result.version }}</h1><p>Добавлено: {{ added|length }} · Удалено: {{ removed|length }} · Изменено: {{ modified|length }}. Сопоставление по устойчивым ID; новый ID после автоматического извлечения считается новой записью.</p><details><summary>Идентификаторы</summary><pre>Добавлено: {{ added }}
+Удалено: {{ removed }}
+Изменено: {{ modified }}</pre></details><div class="card p-3"><pre>{{ diff|default:'Нет различий' }}</pre></div>{% endblock %}

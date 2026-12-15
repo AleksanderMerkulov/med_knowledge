@@ -75,3 +75,31 @@ class ProcessingLog(models.Model):
     message = models.TextField()
     details = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+class RecommendationRun(models.Model):
+    project = models.ForeignKey(Project, on_delete=models.PROTECT, related_name='recommendation_runs')
+    status = models.CharField(max_length=20, default='QUEUED')
+    configuration = models.JSONField(default=dict)
+    payload = models.JSONField(default=dict)
+    progress = models.CharField(max_length=255, blank=True)
+    error = models.TextField(blank=True)
+    cancel_requested = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    started_at = models.DateTimeField(null=True)
+    finished_at = models.DateTimeField(null=True)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['project'],condition=models.Q(status__in=['QUEUED','RUNNING']),name='one_active_kr_run_per_project')]
+
+class RecommendationInput(models.Model):
+    run = models.ForeignKey(RecommendationRun,on_delete=models.CASCADE,related_name='inputs')
+    result = models.ForeignKey(StageResult,on_delete=models.PROTECT)
+    metadata = models.JSONField(default=dict)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['run','result'],name='unique_kr_input')]
+
+class RecommendationLog(models.Model):
+    run = models.ForeignKey(RecommendationRun,on_delete=models.CASCADE,related_name='logs')
+    level = models.CharField(max_length=10,default='INFO')
+    message = models.TextField()
+    details = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
