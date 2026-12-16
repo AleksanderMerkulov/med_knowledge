@@ -17,11 +17,11 @@ from ..utils import estimate_tokens, short_hash, unique_keep_order
 @dataclass
 class HybridConfig:
     # v7 is tuned for evidence extraction rather than context-window packing.
-    target_tokens: int = 400
-    min_tokens: int = 180
-    max_tokens: int = 650
+    target_tokens: int = 2000
+    min_tokens: int = 1000
+    max_tokens: int = 3200
     # Blocks larger than this are internally split at sentence boundaries before packing.
-    long_block_split_tokens: int = 500
+    long_block_split_tokens: int = 2500
     semantic_boundary_percentile: float = 35.0
     semantic_similarity_cutoff: float = 0.62
     semantic_mode: str = "auto"  # auto | embedding | lexical | off

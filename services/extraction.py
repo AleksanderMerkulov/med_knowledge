@@ -3,6 +3,22 @@ import json, os, tempfile
 from pathlib import Path
 import pymupdf
 
+def chunking_sizes():
+    """Resolve configurable estimated token budgets; reject inconsistent settings."""
+    defaults = {
+        'min_tokens': ('CHUNK_MIN_TOKENS', 1000),
+        'target_tokens': ('CHUNK_TARGET_TOKENS', 2000),
+        'max_tokens': ('CHUNK_MAX_TOKENS', 3200),
+        'long_block_split_tokens': ('CHUNK_LONG_BLOCK_SPLIT_TOKENS', 2500),
+    }
+    sizes = {name: int(os.getenv(env, str(default))) for name, (env, default) in defaults.items()}
+    if not 0 < sizes['min_tokens'] <= sizes['target_tokens'] <= sizes['max_tokens']:
+        raise ValueError('Require 0 < CHUNK_MIN_TOKENS <= CHUNK_TARGET_TOKENS <= CHUNK_MAX_TOKENS.')
+    if not 0 < sizes['long_block_split_tokens'] <= sizes['max_tokens']:
+        raise ValueError('Require 0 < CHUNK_LONG_BLOCK_SPLIT_TOKENS <= CHUNK_MAX_TOKENS.')
+    return sizes
+
+
 def extract(data, workspace: Path, filename="source.pdf"):
     from scipdf_chunks.preparation import prepare_one
     from scipdf_chunks.grobid import GrobidClient
@@ -10,8 +26,9 @@ def extract(data, workspace: Path, filename="source.pdf"):
     from scipdf_chunks.models import ParsedDocument
     from scipdf_chunks.chunkers.hybrid import HybridConfig, hybrid_chunk
     from scipdf_chunks.semantic_boundary import build_hybrid_semantic_scorer
-    from scipdf_chunks.postprocess import postprocess_chunks
+    from scipdf_chunks.postprocess import PostprocessConfig, postprocess_chunks
     from scipdf_chunks.export import export_chunks
+    sizes=chunking_sizes()
     workspace.mkdir(parents=True,exist_ok=False)
     intermediate=workspace/'intermediate'
     client=GrobidClient(os.getenv('GROBID_URL','http://localhost:8070'))
@@ -26,9 +43,9 @@ def extract(data, workspace: Path, filename="source.pdf"):
     report["source_filename"]=filename
     sem_mode=os.getenv('SEMANTIC_MODE','auto')
     model=os.getenv('SEMANTIC_MODEL','sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')
-    cfg=HybridConfig(target_tokens=400,min_tokens=180,max_tokens=650,semantic_mode=sem_mode,semantic_model=model)
+    cfg=HybridConfig(**sizes,semantic_mode=sem_mode,semantic_model=model)
     scorer=build_hybrid_semantic_scorer(sem_mode,model)
-    chunks, diag, discarded=postprocess_chunks(hybrid_chunk(doc,cfg,scorer))
+    chunks, diag, discarded=postprocess_chunks(hybrid_chunk(doc,cfg,scorer), PostprocessConfig(sentence_repair_max_tokens=cfg.max_tokens))
     export=export_chunks(workspace/'output',doc,chunks,discarded=discarded)
     with pymupdf.open(stream=data,filetype='pdf') as original:
         pages=[{'page':i+1,'native_text':p.get_text()} for i,p in enumerate(original)]
@@ -37,4 +54,4 @@ def extract(data, workspace: Path, filename="source.pdf"):
         for p,row in zip(norm,pages): row['normalized_text']=p.get_text()
     if not chunks: status='PARTIAL' if report.get('status')!='processed' or report.get('bad_text_pages') else 'EMPTY'
     else: status='PARTIAL' if report.get('status')!='processed' or (mode=='off' and report.get('bad_text_pages')) else 'COMPLETED'
-    return {'pages':pages,'structured':doc.model_dump(mode='json'),'chunks':[c.model_dump(mode='json') for c in chunks],'report':report,'chunk_report':export,'postprocess':diag,'discarded':discarded,'semantic_method':scorer.method,'semantic_fallback_reason':scorer.fallback_reason},status
+    return {'pages':pages,'structured':doc.model_dump(mode='json'),'chunks':[c.model_dump(mode='json') for c in chunks],'report':report,'chunk_report':export,'postprocess':diag,'discarded':discarded,'chunking_config':{**sizes,'sentence_repair_max_tokens':cfg.max_tokens,'semantic_mode':sem_mode,'semantic_model':model},'semantic_method':scorer.method,'semantic_fallback_reason':scorer.fallback_reason},status
