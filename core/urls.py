@@ -1,6 +1,9 @@
+from . import studio
 from django.urls import path
 from . import views, kr_views
 urlpatterns=[
+    path('kr/<int:pk>/edit/', studio.studio, name='studio'),
+    path('kr/<int:pk>/export/<str:fmt>/', studio.download, name='kr_download'),
     path('projects/<int:pk>/recommendations/',kr_views.recommendations,name='recommendations'),
     path('recommendations/<int:pk>/',kr_views.kr_run,name='kr_run'),
     path('recommendations/<int:pk>/json/',kr_views.kr_json,name='kr_json'),

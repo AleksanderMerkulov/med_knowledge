@@ -1,0 +1,12 @@
+<form method="post" class="text-dark p-2 bg-light">{% csrf_token %}
+<input type="hidden" name="sid" value="{{ s.id }}"><input type="hidden" name="item" value="{{ t.id }}">
+Текст<textarea class="form-control" rows="4" name="statement" required>{{ t.statement }}</textarea>
+{% if s.id == 'quality' %}Этап помощи <input name="phase" value="{{ t.phase }}" placeholder="Диагностика, лечение…" required><label><input type="checkbox" name="measurable" {% if t.measurable %}checked{% endif %}> Критерий измерим</label><br>{% endif %}
+Комментарий<textarea class="form-control" name="comment">{{ t.comment }}</textarea>
+Доказательства · Ctrl для нескольких<select multiple class="form-select" name="refs" data-refs="{{ t.evidence_refs|join:' ' }}"></select>
+{% if t.kind == 'recommendation' %}<p><select name="direction"><option value="positive">Положительная</option><option value="negative" {% if t.direction == 'negative' %}selected{% endif %}>Отрицательная</option></select> · {{ t.intervention }} · {{ t.review_flags }}</p>
+При изменении текста или ссылок оценка сбрасывается. Сохраните без подтверждения, затем проверьте снова.
+<div>УДД <input name="udd" size="3" value="{{ t.udd|default_if_none:'' }}"> УУР <input name="uur" size="3" value="{{ t.uur|default_if_none:'' }}"></div>
+Обоснование<textarea name="reason" class="form-control">{{ t.grade_rationale }}</textarea>{% endif %}
+<label class="my-2"><input type="checkbox" name="confirm"> Проверено экспертом</label><br>
+{% if t %}<button class="btn btn-primary" name="op" value="save">Сохранить версию</button> <button class="btn btn-outline-danger" name="op" value="delete" formnovalidate>Удалить из новой версии</button>{% else %}<button class="btn btn-primary" name="op" value="add">Добавить в новую версию</button>{% endif %}</form>

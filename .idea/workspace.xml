@@ -4,14 +4,20 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="8f76e070-3f07-4f32-a105-479b7aff1433" name="Changes" comment="init v0.5 - добавил стадию формирования документа и общего графа знаний из тезисов.">
-      <change afterPath="$PROJECT_DIR$/UPDATE_v0.5.1.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/test_v051.py" afterDir="false" />
+    <list default="true" id="8f76e070-3f07-4f32-a105-479b7aff1433" name="Changes" comment="init v0.5 - Переработал механизм извлечения тезисов // увеличил размер входных чанков. -- ИТОГИ: перерботка улучшило качество извлечения тезисов">
+      <change afterPath="$PROJECT_DIR$/UPDATE_v0.8.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/core/studio.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/core/test_studio.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/services/cross_kr.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/services/publication.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/core/kr_form.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/core/studio.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/prompts/extract.txt" beforeDir="false" afterPath="$PROJECT_DIR$/prompts/extract.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/prompts/verify.txt" beforeDir="false" afterPath="$PROJECT_DIR$/prompts/verify.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/services/extraction.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/extraction.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/vendor/scipdf/src/scipdf_chunks/chunkers/hybrid.py" beforeDir="false" afterPath="$PROJECT_DIR$/vendor/scipdf/src/scipdf_chunks/chunkers/hybrid.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/urls.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/kr_runner.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/kr_runner.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/core/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/core/base.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/core/kr_run.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/core/kr_run.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -109,7 +115,7 @@
       <updated>1797221875415</updated>
       <workItem from="1797221879645" duration="8923000" />
       <workItem from="1797326418955" duration="2481000" />
-      <workItem from="1797402855878" duration="4124000" />
+      <workItem from="1797402855878" duration="6206000" />
     </task>
     <task id="LOCAL-00001" summary="init v0.2">
       <option name="closed" value="true" />
@@ -127,7 +133,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797326451756</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="init v0.5 - Переработал механизм извлечения тезисов // увеличил размер входных чанков. -- ИТОГИ: перерботка улучшило качество извлечения тезисов">
+      <option name="closed" value="true" />
+      <created>1797416025368</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1797416025368</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -136,6 +150,7 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="init v0.2" />
     <MESSAGE value="init v0.5 - добавил стадию формирования документа и общего графа знаний из тезисов." />
-    <option name="LAST_COMMIT_MESSAGE" value="init v0.5 - добавил стадию формирования документа и общего графа знаний из тезисов." />
+    <MESSAGE value="init v0.5 - Переработал механизм извлечения тезисов // увеличил размер входных чанков. -- ИТОГИ: перерботка улучшило качество извлечения тезисов" />
+    <option name="LAST_COMMIT_MESSAGE" value="init v0.5 - Переработал механизм извлечения тезисов // увеличил размер входных чанков. -- ИТОГИ: перерботка улучшило качество извлечения тезисов" />
   </component>
 </project>

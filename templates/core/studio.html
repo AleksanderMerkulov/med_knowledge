@@ -1,0 +1,68 @@
+{% extends 'core/base.html' %}{% block content %}
+<div class="d-flex flex-wrap gap-3 align-items-center mb-3"><a href="{% url 'recommendations' run.project_id %}">Все версии</a>
+{% if run.configuration.parent %}<a href="{% url 'studio' run.configuration.parent %}">← Версия #{{ run.configuration.parent }}</a>{% endif %}
+<a href="{% url 'kr_run' run.pk %}">Отчёт и журнал #{{ run.pk }}</a>
+{% for child in children %}<a href="{% url 'kr_run' child.pk %}">→ #{{ child.pk }} · {{ child.status }}</a>{% endfor %}</div>
+<h1 class="h3">{{ run.payload.kr_meta.title }} <span class="muted">/ #{{ run.pk }}</span></h1>
+<p>Исследовательский черновик · {{ run.status }} · Каждое сохранение создаёт версию. Сохраняйте по одной карточке за раз.</p>
+{% if stale %}<p class="alert alert-warning">Входные графы изменились. В этой ветке используются прежние версии.</p>{% endif %}
+<div class="row g-3"><aside class="col-lg-3"><div class="card sticky-top p-3" style="max-height:90vh;overflow:auto">
+<a class="btn btn-primary" href="{% url 'kr_download' run.pk 'docx' %}">Скачать DOCX</a>
+<div class="d-flex gap-3 py-2"><a href="{% url 'kr_download' run.pk 'md' %}">Markdown</a><a href="{% url 'kr_json' run.pk %}">JSON</a></div>
+<a href="#graph">Междокументный граф</a><a href="#checks">Проверки · {{ issues|length }} / {{ errors|length }}</a><hr>
+{% for s in sections %}<a class="small mb-2" href="#{{ s.id }}">{{ s.id }} · {{ s.title|truncatechars:52 }} ({{ s.rows|length }})</a>{% endfor %}</div></aside>
+<div class="col-lg-9">
+<div id="checks" class="card p-3 mb-3"><h2 class="h5">Проверка по проектной структуре 103н</h2>
+<details><summary>Замечания к полноте документа · {{ issues|length }}</summary>{% for e in issues %}<div>{{ e }}</div>{% endfor %}</details>
+{% if errors %}<details><summary>Строгий JSON рекомендаций недоступен · {{ errors|length }}</summary>{% for e in errors %}<div>{{ e }}</div>{% endfor %}</details>{% else %}<a href="{% url 'kr_download' run.pk 'strict' %}">Строгий JSON рекомендаций и доказательств</a>{% endif %}</div>
+{% for s in sections %}<section class="card p-3 mb-3" id="{{ s.id }}"><h2 class="h5">{{ s.id }} · {{ s.title }}</h2>
+{% if s.id == 'literature' %}{% for d in run.payload.documents %}<form method="post" class="mb-3">{% csrf_token %}<input type="hidden" name="doc" value="{{ d.id }}"><a href="{% url 'pdf' d.id %}" target="_blank" rel="noopener">{{ d.filename }}</a><textarea name="citation" class="form-control">{{ d.citation }}</textarea><button name="op" value="cite" class="btn btn-sm btn-outline-primary">Сохранить описание</button></form>{% endfor %}
+{% else %}
+{% if s.id in routes %}<form method="post" class="mb-2">{% csrf_token %}<input type="hidden" name="sid" value="{{ s.id }}"><button name="op" value="regenerate" class="btn btn-sm btn-outline-secondary">Сгенерировать раздел заново в новой версии · LLM</button></form>{% endif %}
+{% for t in s.rows %}<article class="py-2 border-top"><small class="text-primary">{{ t.kind }} · {{ t.review_status }} · {{ t.provenance }}</small><div style="white-space:pre-wrap">{{ t.statement }}</div>{{ t.comment }}
+{% for e in t.sources %}<details><summary>{{ e.provenance.filename }} · цитата</summary><blockquote>{{ e.source_quote }}</blockquote>{% for m in e.provenance.pages %}<a href="{% url 'pdf' e.provenance.document_id %}#page={{ m.page }}" target="_blank" rel="noopener">стр. {{ m.page }}</a> {% endfor %}</details>{% endfor %}
+<details><summary>Изменить и проверить</summary>{% include 'core/kr_form.html' %}</details></article>{% endfor %}
+<details class="mt-2 text-primary"><summary>+ {% if s.id == 'quality' %}Критерий качества{% elif s.id == 'B' %}Алгоритм врача{% elif s.id == 'G' %}Шкала{% else %}Экспертный текст{% endif %}</summary>{% include 'core/kr_form.html' with t=None %}</details>
+{% endif %}</section>{% endfor %}
+<details class="card p-3 mb-3"><summary>Проверить дизайн исследования и УДД отдельных доказательств</summary>
+<p>Правка сбрасывает оценки и подтверждение связанных рекомендаций. Сведения из методологического фрагмента доступны в исходном отчёте.</p>
+{% for e in run.payload.evidence_units %}<details class="border-top py-2"><summary>{{ e.provenance.filename }} · {{ e.object|truncatechars:90 }}</summary>
+<blockquote>{{ e.source_quote }}</blockquote>{{ e.design_evidence.quote }}
+<form method="post">{% csrf_token %}<input type="hidden" name="eid" value="{{ e.id }}">
+Название публикации<input class="form-control" name="title" value="{{ e.source.title|default_if_none:'' }}" required>
+Дизайн <select name="design" required><option value="">Выберите</option>{% for d in designs %}<option {% if e.source.study_design == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+УДД <input type="number" min="1" max="5" name="level" value="{{ e.udd_source|default_if_none:'' }}" required>
+Обоснование<textarea name="note" class="form-control" required>{{ e.expert_note }}</textarea><button class="btn btn-outline-primary" name="op" value="source">Сохранить оценку источника</button></form></details>{% endfor %}</details>
+<section id="graph" class="card p-3"><h2 class="h5">Сопоставление документов</h2>
+<p>Точное совпадение терминов объединяет узлы одного типа. Пунктиром показаны гипотезы LLM. Подтверждение сохраняет связь в этой ветке. Нажмите на узел или связь для просмотра.</p>
+<form method="post">{% csrf_token %}<button class="btn btn-primary" name="op" value="cross">Сравнить документы через LLM</button> · {{ links|length }} связей на рассмотрении и в истории</form>
+<div id="map" style="height:490px;background:#f7f9fc" class="my-2"></div><pre id="info"></pre>
+{% for l in links %}<form method="post" class="border-top py-3">{% csrf_token %}<input type="hidden" name="link" value="{{ l.id }}"><b>{{ l.kind }} {{ l.field|default:'' }} · {{ l.status }}</b>
+<p>{{ l.a.provenance.filename }} — {{ l.a.object }}<br>{{ l.b.provenance.filename }} — {{ l.b.object }}</p>
+<details><summary>Цитаты и поля</summary>{{ l.a.source_quote }}<pre>{{ l.a.knowledge }}</pre>{{ l.b.source_quote }}<pre>{{ l.b.knowledge }}</pre></details>
+<p>{{ l.reason }}</p><input type="hidden" name="op" value="review"><button name="status" value="accepted" class="btn btn-outline-success">Подтвердить связь</button> <button name="status" value="rejected" class="btn btn-outline-danger">Отклонить</button></form>{% endfor %}</section></div></div>
+<template id="options">{% for e in run.payload.evidence_units %}<option value="{{ e.id }}">{{ e.provenance.filename }} · {{ e.object }}</option>{% endfor %}</template>
+{{ graph|json_script:'network' }}
+<script>
+document.querySelectorAll('select[data-refs]').forEach(s=>{
+ const populate=()=>{if(s.options.length)return; s.append(document.querySelector('#options').content.cloneNode(true));for(const o of s.options)o.selected=s.dataset.refs.split(' ').includes(o.value)};
+ s.closest('details').addEventListener('toggle',populate);s.form.addEventListener('submit',populate)
+})
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.4/cytoscape.min.js"></script>
+<script>
+const mapBox=document.getElementById('map');
+if(!window.cytoscape)mapBox.textContent='Не удалось загрузить Cytoscape. Список связей доступен ниже.';
+else {
+const g=JSON.parse(document.getElementById('network').textContent);
+const cy=cytoscape({container:mapBox,elements:[...g.nodes,...g.edges].map(data=>({data})),layout:{name:'cose',animate:false,randomize:true},style:[
+{selector:'node',style:{label:n=>n.data('label').slice(0,32),'background-color':'#23847a','font-size':10}},
+{selector:'node[type="document"]',style:{shape:'rectangle','background-color':'#16335c',width:60}},
+{selector:'node[type="knowledge_item"]',style:{'background-color':'#517fc7'}},
+{selector:'edge',style:{width:1,'line-color':'#b8c5da','curve-style':'bezier'}},
+{selector:'edge[status]',style:{width:3,label:'data(type)','line-color':'#00796b','font-size':10}},
+{selector:'edge[type="conflict"]',style:{'line-color':'#b62236'}},
+{selector:'edge[status="pending"]',style:{'line-style':'dashed'}}]});
+cy.on('tap','node,edge',e=>document.getElementById('info').textContent=JSON.stringify(e.target.data(),null,2))
+}
+</script>{% endblock %}
