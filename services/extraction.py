@@ -54,4 +54,6 @@ def extract(data, workspace: Path, filename="source.pdf"):
         for p,row in zip(norm,pages): row['normalized_text']=p.get_text()
     if not chunks: status='PARTIAL' if report.get('status')!='processed' or report.get('bad_text_pages') else 'EMPTY'
     else: status='PARTIAL' if report.get('status')!='processed' or (mode=='off' and report.get('bad_text_pages')) else 'COMPLETED'
-    return {'pages':pages,'structured':doc.model_dump(mode='json'),'chunks':[c.model_dump(mode='json') for c in chunks],'report':report,'chunk_report':export,'postprocess':diag,'discarded':discarded,'chunking_config':{**sizes,'sentence_repair_max_tokens':cfg.max_tokens,'semantic_mode':sem_mode,'semantic_model':model},'semantic_method':scorer.method,'semantic_fallback_reason':scorer.fallback_reason},status
+    from .section_support import supplement_pages
+    saved_chunks=supplement_pages([c.model_dump(mode='json') for c in chunks],pages,cfg.max_tokens)
+    return {'pages':pages,'structured':doc.model_dump(mode='json'),'chunks':saved_chunks,'report':report,'chunk_report':export,'postprocess':diag,'discarded':discarded,'chunking_config':{**sizes,'sentence_repair_max_tokens':cfg.max_tokens,'semantic_mode':sem_mode,'semantic_model':model},'semantic_method':scorer.method,'semantic_fallback_reason':scorer.fallback_reason},status

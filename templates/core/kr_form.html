@@ -2,6 +2,7 @@
 <input type="hidden" name="sid" value="{{ s.id }}"><input type="hidden" name="item" value="{{ t.id }}">
 Текст<textarea class="form-control" rows="4" name="statement" required>{{ t.statement }}</textarea>
 {% if s.id == 'quality' %}Этап помощи <input name="phase" value="{{ t.phase }}" placeholder="Диагностика, лечение…" required><label><input type="checkbox" name="measurable" {% if t.measurable %}checked{% endif %}> Критерий измерим</label><br>{% endif %}
+{% if t.structured_json %}Структурированные поля (JSON)<textarea name="structured_data" rows="8" class="form-control">{{ t.structured_json }}</textarea>{% endif %}
 Комментарий<textarea class="form-control" name="comment">{{ t.comment }}</textarea>
 Доказательства · Ctrl для нескольких<select multiple class="form-select" name="refs" data-refs="{{ t.evidence_refs|join:' ' }}"></select>
 {% if t.kind == 'recommendation' %}<p><select name="direction"><option value="positive">Положительная</option><option value="negative" {% if t.direction == 'negative' %}selected{% endif %}>Отрицательная</option></select> · {{ t.intervention }} · {{ t.review_flags }}</p>

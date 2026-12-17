@@ -15,6 +15,7 @@ urlpatterns=[
     path('ontologies/',views.ontologies,name='ontologies'),
     path('projects/create/',views.create_project,name='create_project'),
     path('projects/<int:pk>/',views.project,name='project'),
+    path('projects/<int:pk>/upgrade-ontology/',views.upgrade_ontology,name='upgrade_ontology'),
     path('projects/<int:pk>/add/',views.add_documents,name='add_documents'),
     path('projects/<int:pk>/run/',views.queue_project,name='queue_project'),
     path('targets/<int:pk>/',views.target,name='target'),

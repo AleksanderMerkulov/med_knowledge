@@ -146,6 +146,9 @@ def run_recommendation(job):
                     "routing": fresh["routing"],
                     "evidence": fresh["evidence_units"],
                 }
+                if payload.get('schema_version')=='0.9':
+                    from .kr_v09 import refresh_quality
+                    refresh_quality(payload)
                 status = "COMPLETED" if status == "EMPTY" else status
         else:
             payload, status = build_draft(inputs, cfg, ask, checkpoint, budget=budget)

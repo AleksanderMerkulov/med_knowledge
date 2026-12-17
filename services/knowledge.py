@@ -129,6 +129,13 @@ def graph_for(cards):
     for c in cards:
         k=knowledge_of(c)
         if c['review_status'] not in ('SUPPORTED_BY_MODEL','EXPERT_CONFIRMED'): continue
+        if k.get('knowledge_type'):
+            from .semantic_graph import semantic_graph
+            g=semantic_graph([c])
+            ids={n['id']:(n['id'] if n['id']==c['id'] else 'node_'+digest([c['id'],n['id']])) for n in g['nodes']}
+            nodes.extend({**n,'id':ids[n['id']]} for n in g['nodes'])
+            edges.extend({**e,'source':ids[e['source']],'target':ids[e['target']]} for e in g['edges'])
+            continue
         cid=c['id']; nodes.append({'id':cid,'type':'knowledge_item','label':c['statement'],'claim_ids':[cid],'knowledge':copy.deepcopy(k)})
         for field in FIELDS:
             value=k.get(field)
@@ -142,7 +149,11 @@ def graph_for(cards):
 def build_graph(payload,schema,ask):
     cards=payload['cards']; groups={}; issues=[]; local=[]
     for c in cards:
-        if c.get('knowledge') is not None: validate_item(c['knowledge'],schema)
+        if c.get('knowledge') is not None:
+            if c['knowledge'].get('knowledge_type'):
+                from .typed_knowledge import validate_card
+                validate_card(c['knowledge'],c['statement_type'],schema,c['fragments'])
+            else: validate_item(c['knowledge'],schema)
         else: validate_partial(knowledge_of(c),schema)
         groups.setdefault(c['chunk_id'],[]).append(c)
     all_nodes=[]; all_edges=[]
@@ -151,12 +162,14 @@ def build_graph(payload,schema,ask):
         # LLM analyses semantic structure, but cannot modify source-grounded data or invent graph relations.
         if g['edges']:
             try:
-                response=ask('graph',prompt("graph"),{'schema_fields':FIELDS,'graph':g})
+                response=ask('graph',prompt('graph_v09'),{'cards':[{'id':c['id'],'knowledge':knowledge_of(c),'fragments':c.get('fragments',[])} for c in group]}) if payload.get('knowledge_version')=='0.9' else ask('graph',prompt("graph"),{'schema_fields':FIELDS,'graph':g})
                 g['model_review']=response
                 if response.get('valid') is not True: issues.append({'chunk_id':cid,'error':'Model flagged graph for review'})
-            except Exception as e: issues.append({'chunk_id':cid,'error':str(e)})
+            except Exception as e:
+                if getattr(e,'cancelled',False):raise
+                issues.append({'chunk_id':cid,'error':str(e)})
         local.append({'chunk_id':cid,**g}); all_nodes.extend(g['nodes']); all_edges.extend(g['edges'])
-    return {'cards':cards,'local_graphs':local,'graph':{'nodes':all_nodes,'edges':all_edges},'issues':issues},'PARTIAL' if issues else 'COMPLETED' if all_nodes else 'EMPTY'
+    return {'knowledge_version':payload.get('knowledge_version'),'cards':cards,'local_graphs':local,'graph':{'nodes':all_nodes,'edges':all_edges},'issues':issues},'PARTIAL' if issues else 'COMPLETED' if all_nodes else 'EMPTY'
 
 
 def normalize_graph(payload,schema,ask):
@@ -165,42 +178,65 @@ def normalize_graph(payload,schema,ask):
     cards=[c for c in payload['cards'] if c['review_status'] in ('SUPPORTED_BY_MODEL','EXPERT_CONFIRMED')]
     sections={}; operations=[]; conflicts=[]; issues=[]; used=set()
     for c in cards:
-        if c.get('knowledge') is not None: validate_item(c['knowledge'],schema)
+        if c.get('knowledge') is not None:
+            if c['knowledge'].get('knowledge_type'):
+                from .typed_knowledge import validate_card
+                validate_card(c['knowledge'],c['statement_type'],schema,c['fragments'])
+            else: validate_item(c['knowledge'],schema)
         else: validate_partial(knowledge_of(c),schema)
         sections.setdefault(knowledge_of(c).get('kr_section','unclassified'),[]).append(c)
-    for section, group in sections.items():
-        for offset in range(0,len(group),25):
-            batch=group[offset:offset+25]; by_id={c['id']:c for c in batch}
-            if len(batch)<2: continue
-            try:
-                proposal=ask('normalize',prompt("normalize"),{'section':section,'cards':batch})
-                for key in ('duplicates','conflicts'):
-                    if not isinstance(proposal.get(key),list): raise ValueError('Invalid normalization proposal')
-                    for entry in proposal[key]:
-                        ids=entry['claim_ids']
-                        if not isinstance(ids,list) or len(set(ids))<2 or len(set(ids))!=len(ids) or not set(ids)<=set(by_id): raise ValueError('Unknown or repeated claim IDs')
-                        if key=='conflicts': conflicts.append({'claim_ids':ids,'reason':entry.get('reason',''),'status':'POSSIBLE'}); continue
-                        exact=len({canonical([by_id[i]['statement_type'],{f:knowledge_of(by_id[i]).get(f) for f in FIELDS},norm(by_id[i]['statement'])]) for i in ids})==1
-                        accepted=exact and not set(ids)&used
-                        if accepted: used.update(ids)
-                        operations.append({'type':'group_duplicates','claim_ids':ids,'reason':entry.get('reason',''),'status':'APPLIED' if accepted else 'REVIEW_REQUIRED'})
-            except Exception as e: issues.append({'section':section,'offset':offset,'error':str(e)})
+    if payload.get('knowledge_version')=='0.9' or any(knowledge_of(c).get('knowledge_type') for c in cards):
+        from .normalize_v09 import proposals
+        operations,conflicts,issues=proposals(cards,ask)
+    else:
+        for section, group in sections.items():
+            for offset in range(0,len(group),25):
+                batch=group[offset:offset+25]; by_id={c['id']:c for c in batch}
+                if len(batch)<2: continue
+                try:
+                    proposal=ask('normalize',prompt("normalize"),{'section':section,'cards':batch})
+                    for key in ('duplicates','conflicts'):
+                        if not isinstance(proposal.get(key),list): raise ValueError('Invalid normalization proposal')
+                        for entry in proposal[key]:
+                            ids=entry['claim_ids']
+                            if not isinstance(ids,list) or len(set(ids))<2 or len(set(ids))!=len(ids) or not set(ids)<=set(by_id): raise ValueError('Unknown or repeated claim IDs')
+                            if key=='conflicts': conflicts.append({'claim_ids':ids,'reason':entry.get('reason',''),'status':'POSSIBLE'}); continue
+                            exact=len({canonical([by_id[i]['statement_type'],clinical_signature(by_id[i]),norm(by_id[i]['statement'])]) for i in ids})==1
+                            accepted=exact and not set(ids)&used
+                            if accepted: used.update(ids)
+                            operations.append({'type':'group_duplicates','claim_ids':ids,'reason':entry.get('reason',''),'status':'APPLIED' if accepted else 'REVIEW_REQUIRED'})
+                except Exception as e:
+                    if getattr(e,'cancelled',False):raise
+                    issues.append({'section':section,'offset':offset,'error':str(e)})
     # Grouping is a non-destructive overlay; original graph and claim provenance are unchanged.
     graph=copy.deepcopy(payload['graph']); groups=[]; mapped=set()
     for op in operations:
-        if op['status']=='APPLIED':
+        if op['status']=='APPLIED' and op['type']=='group_duplicates':
             ids=op['claim_ids']; groups.append({'id':'group_'+digest(sorted(ids)),'claim_ids':ids}); mapped.update(ids)
     for c in cards:
         if c['id'] not in mapped: groups.append({'id':'group_'+digest([c['id']]),'claim_ids':[c['id']]})
     normalized,aliases=canonical_graph(graph)
-    return {'cards':payload['cards'],'graph':normalized,'original_graph':graph,'node_aliases':aliases,'groups':groups,'operations':operations,'conflicts':conflicts,'issues':issues,'limitations':['Semantic comparisons are limited to batches within the same section. Original graph is retained. Non-identical qualifiers require manual review.']},'PARTIAL' if issues else 'COMPLETED' if groups else 'EMPTY'
+    normalized_cards=copy.deepcopy(payload['cards'])
+    if payload.get('knowledge_version')=='0.9':
+        from .typed_knowledge import normalized_quantities
+        for c in normalized_cards:
+            if knowledge_of(c).get('knowledge_type'):c['normalized_quantities']=normalized_quantities(knowledge_of(c))
+    return {'knowledge_version':payload.get('knowledge_version'),'cards':normalized_cards,'graph':normalized,'original_graph':graph,'node_aliases':aliases,'groups':groups,'operations':operations,'conflicts':conflicts,'issues':issues,'limitations':['Original graph is retained. Typed comparisons span section batches and shared methods; other cross-section pairs may be missed. Non-identical qualifiers require manual review.' if payload.get('knowledge_version')=='0.9' else 'Semantic comparisons are limited to batches within the same section.']},'PARTIAL' if issues else 'COMPLETED' if groups else 'EMPTY'
+
+
+def clinical_signature(card):
+    k=knowledge_of(card)
+    if k.get('knowledge_type'):
+        from .typed_knowledge import signature
+        return signature(k)
+    return {f:k.get(f) for f in FIELDS}
 
 
 def canonical_graph(graph):
     """Share exactly equal property values within their type, never merge claim nodes."""
     nodes={}; aliases={}
     for node in graph['nodes']:
-        if node['type']=='knowledge_item': nid=node['id']
+        if node['type'] in ('knowledge_item','source_fragment'): nid=node['id']
         else: nid='canonical_'+digest([node['type'],node['label']])
         aliases[node['id']]=nid
         if nid not in nodes: nodes[nid]={**copy.deepcopy(node),'id':nid,'source_node_ids':[]}
@@ -209,7 +245,7 @@ def canonical_graph(graph):
     edges={}
     for edge in graph['edges']:
         source,target=aliases[edge['source']],aliases[edge['target']]
-        eid='edge_'+digest([source,target,edge['type']])
+        eid='edge_'+digest([source,target,edge['type'],[edge['claim_ids'],edge.get('relation_qualifiers')] if edge.get('typed') else None])
         if eid not in edges: edges[eid]={**copy.deepcopy(edge),'id':eid,'source':source,'target':target,'source_edge_ids':[]}
         e=edges[eid]; e['source_edge_ids'].append(edge['id']); e['claim_ids']=sorted(set(e['claim_ids'])|set(edge['claim_ids']))
     return {'nodes':list(nodes.values()),'edges':list(edges.values())},aliases

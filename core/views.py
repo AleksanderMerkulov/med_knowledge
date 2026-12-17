@@ -78,20 +78,36 @@ def create_project(request):
     oid=request.POST.get('ontology')
     if oid: ont=get_object_or_404(OntologyVersion,pk=oid)
     else:
-        from services.knowledge_runner import default_schema
-        data=default_schema(); canonical=json.dumps(data,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
-        ont,_=OntologyVersion.objects.get_or_create(sha256=hashlib.sha256(canonical).hexdigest(),defaults={'name':'kr_flat.schema.json','schema':data})
+        from services.typed_knowledge import typed_schema
+        data=typed_schema(); canonical=json.dumps(data,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
+        ont,_=OntologyVersion.objects.get_or_create(sha256=hashlib.sha256(canonical).hexdigest(),defaults={'name':'kr_knowledge_v09.schema.json','schema':data})
     p=Project.objects.create(title=title,age_category=age,icd_codes=[c.strip() for c in request.POST.get('icd_codes','').split(',') if c.strip()],developer_org=request.POST.get('developer_org','')[:255],ontology=ont)
     return redirect('project',pk=p.pk)
 
 def render_project(request,p,error=None):
     targets=ProjectDocument.objects.filter(project=p).select_related('document').defer('document__content').prefetch_related('heads',Prefetch('runs',queryset=PipelineRun.objects.order_by('-pk'),to_attr='ordered_runs'))
     available=Document.objects.exclude(pk__in=p.documents.values('pk')).defer('content')
-    return render(request,'core/project.html',{'project':p,'targets':targets,'available':available,'queue_error':error})
+    from services.typed_knowledge import is_typed
+    return render(request,'core/project.html',{'typed':bool(p.ontology_id and is_typed(p.ontology.schema)), 'project':p,'targets':targets,'available':available,'queue_error':error})
 
 @require_safe
 def project(request,pk):
     return render_project(request,get_object_or_404(Project,pk=pk))
+
+@require_POST
+@transaction.atomic
+def upgrade_ontology(request,pk):
+    p=get_object_or_404(Project,pk=pk)
+    if PipelineRun.objects.filter(target__project=p,status__in=['QUEUED','RUNNING']).exists() or p.recommendation_runs.filter(status__in=['QUEUED','RUNNING']).exists():
+        return render_project(request,p,'Дождитесь окончания всех задач проекта.')
+    from services.typed_knowledge import typed_schema
+    data=typed_schema()
+    canonical=json.dumps(data,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
+    ont,_=OntologyVersion.objects.get_or_create(sha256=hashlib.sha256(canonical).hexdigest(),defaults={'name':'kr_knowledge_v09.schema.json','schema':data})
+    if p.ontology_id!=ont.pk:
+        p.ontology=ont;p.save(update_fields=['ontology'])
+        StageHead.objects.filter(target__project=p,stage__gte=2).update(stale=True)
+    return redirect('project',pk=pk)
 
 @require_POST
 def add_documents(request,pk):
@@ -164,6 +180,7 @@ def result_context(r):
     for c in r.payload.get('cards',[]):
         cards.append({**c,'knowledge_json':json.dumps(c.get('knowledge'),ensure_ascii=False,indent=2),
                       'partial_json':json.dumps(c.get('partial_knowledge') or {},ensure_ascii=False,indent=2),
+                      'fragments_json':json.dumps(c.get('fragments',[]),ensure_ascii=False,indent=2),
                       'field_rows':field_specs(c,schema)[1], 'field_mode':field_specs(c,schema)[0]})
     return {'result':r,'stage_name':STAGE_NAMES.get(r.stage),'chunks':r.payload.get('chunks',[]),'head':head,
             'is_head':is_head,'can_edit':is_head and not head.stale and previous_ok and not active_run,
@@ -220,6 +237,7 @@ def edit_chunks(request,pk):
             else:
                 knowledge,partial=json.loads(request.POST['knowledge']),json.loads(request.POST['partial_knowledge'])
             changes.update(knowledge=knowledge,partial_knowledge=partial)
+            if 'fragments' in request.POST:changes['fragments']=json.loads(request.POST['fragments'])
             payload,changed=edit_card(r.payload,r.stage,request.POST['card_id'],changes,schema,source_version(r),request.POST.get('expert_confirm')=='on')
         else: raise ValueError('Стадия не поддерживается.')
         with transaction.atomic():
@@ -247,6 +265,7 @@ def activate(request,pk):
     r=get_object_or_404(StageResult,pk=pk)
     if r.target.runs.filter(status__in=['QUEUED','RUNNING']).exists(): return error_page(request,r.target,'Обработка ещё выполняется.',result=r)
     if r.stage>1 and not StageHead.objects.filter(target=r.target,stage=r.stage-1,result_id=r.input_result_id,stale=False).exists(): return error_page(request,r.target,'Предыдущая версия результата больше не актуальна. Сначала активируйте соответствующую цепочку.',result=r)
+    if r.stage>=2 and r.ontology_id!=r.target.project.ontology_id:return error_page(request,r.target,'Версия создана с другой онтологией. Пересчитайте начиная со стадии 2.',result=r)
     old=StageHead.objects.filter(target=r.target,stage=r.stage).first()
     if not old or old.result_id!=r.pk or old.stale:
         StageHead.objects.update_or_create(target=r.target,stage=r.stage,defaults={'result':r,'stale':False})

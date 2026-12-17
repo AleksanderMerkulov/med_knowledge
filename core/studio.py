@@ -40,6 +40,11 @@ def update(data, p):
                     grade_evidence_refs=[],
                 )
         return
+    if op == "citation_review":
+        a=next(a for a in data.get('citation_audit',[]) if a['id']==p['citation_id'])
+        if p['status'] not in ('reviewed','possible_mismatch','missing','ambiguous') or not p['reason'].strip() or (p['status']=='reviewed' and len(a['bibliography_refs'])!=1):raise ValueError('Укажите обоснование и проверьте соответствие номера.')
+        a.update(status=p['status'],reason=p['reason'].strip())
+        return
     if op == "cite":
         d = next(d for d in data["documents"] if str(d["id"]) == p["doc"])
         d["citation"] = p["citation"].strip()
@@ -86,9 +91,23 @@ def update(data, p):
         or (not refs and row["kind"] == "recommendation")
     ):
         raise ValueError
-    changed = text != row["statement"] or refs != row["evidence_refs"]
+    changed = text != row["statement"] or refs != row["evidence_refs"] or p.get("comment","").strip()!=row.get("comment","")
+    if row.get('knowledge_type') and 'structured_data' in p:
+        structured=json.loads(p['structured_data'])
+        from services.typed_knowledge import typed_schema
+        from jsonschema import Draft202012Validator
+        defs=typed_schema()['$defs']['knowledge_item']['allOf']
+        spec=next(x['then']['properties']['details'] for x in defs if x['if']['properties']['knowledge_type']['const']==row['knowledge_type'])
+        if not Draft202012Validator(spec).is_valid(structured):raise ValueError('Данные не соответствуют типу знания.')
+        if row['knowledge_type']=='clinical_algorithm':
+            ids=[n['id'] for n in structured['nodes']]
+            if len(set(ids))!=len(ids) or any(e['source'] not in ids or e['target'] not in ids for e in structured['edges']):raise ValueError('Неверные ID алгоритма.')
+        changed|=structured!=row.get('structured_data')
+        row['structured_data']=structured
     if sid == "quality":
         row.update(phase=p.get("phase", ""), measurable=bool(p.get("measurable")))
+        if row.get('knowledge_type')=='quality_criterion':
+            row['structured_data'].update(phase=row['phase'],measurable=row['measurable'])
     if changed:
         row.update(
             verification_reason="После правки проверка модели не переносится.",
@@ -100,6 +119,7 @@ def update(data, p):
                 uur=None,
                 grade_rationale="",
                 grade_evidence_refs=[],
+                source_reported_grades=[dict(evidence_ref=e["id"],udd=e["knowledge"].get("evidence_grade"),uur=e["knowledge"].get("evidence_level")) for e in data["evidence_units"] if e["id"] in refs and (e["knowledge"].get("evidence_grade") is not None or e["knowledge"].get("evidence_level") is not None)],
                 review_flags=["EXPERT_REVIEW_REQUIRED"],
             )
     row.update(
@@ -196,7 +216,14 @@ def studio(request, pk):
                     for t in data["section_items"]
                     if t["kr_section"] == "quality"
                 ]
-                data["editor_version"] = "0.8"
+                data["editor_version"] = "0.9"
+                if data.get('schema_version')=='0.9':
+                    from services.kr_v09 import refresh_quality
+                    refresh_quality(data)
+                    from services.kr_builder import validate_draft
+                    from jsonschema.exceptions import ValidationError
+                    try:validate_draft(data)
+                    except ValidationError as exc:raise ValueError(str(exc.message)) from exc
             with transaction.atomic():
                 child = RecommendationRun.objects.create(
                     project=run.project,
@@ -244,13 +271,18 @@ def studio(request, pk):
             target__project=run.project, stage=4, stale=False
         ).values_list("result_id", flat=True)
     )
+    view_sections=list(sections(data))
+    for section in view_sections:
+        for t in section['rows']:
+            if t.get('knowledge_type'):
+                t['structured_json']=json.dumps(t.get('structured_data',{}),ensure_ascii=False,indent=2)
     return render(
         request,
         "core/studio.html",
         dict(
             run=run,
             designs=DESIGNS,
-            sections=list(sections(data)),
+            sections=view_sections,
             routes=ROUTABLE,
             errors=errors,
             issues=issues,
@@ -273,8 +305,10 @@ def download(request, pk, fmt):
             return HttpResponseBadRequest("\n".join(errors), content_type="text/plain")
         body = json.dumps(value, ensure_ascii=False, indent=2)
         fmt = "json"
-    elif fmt in ("md", "docx"):
+    elif fmt in ("md", "docx","docx_clean"):
+        mode=fmt
         body = export(data, fmt)
+        if fmt=='docx_clean':fmt='docx' 
     else:
         return HttpResponseBadRequest()
     response = HttpResponse(
@@ -285,5 +319,5 @@ def download(request, pk, fmt):
             "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         }[fmt],
     )
-    response["Content-Disposition"] = f'attachment; filename="KR-{pk}.{fmt}"'
+    response["Content-Disposition"] = f'attachment; filename="KR-{pk}{"-clean" if locals().get("mode")=="docx_clean" else ""}.{fmt}"'
     return response

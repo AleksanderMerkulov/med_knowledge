@@ -92,7 +92,7 @@ class StudioTest(TestCase):
             return self.client.get(reverse("kr_download", args=[self.run.pk, fmt]))
 
         doc = Document(BytesIO(get("docx").content))
-        content = " ".join(p.text for p in doc.paragraphs)
+        content = " ".join(p.text for p in doc.paragraphs) + " " + " ".join(c.text for t in doc.tables for r in t.rows for c in r.cells)
         for t in ("Проверен критерий", "[1, с. 1]", "[1] paper.pdf"):
             self.assertIn(t, content)
         self.assertContains(get("md"), "Проверен критерий")

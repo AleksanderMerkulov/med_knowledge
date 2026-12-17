@@ -13,11 +13,13 @@ PROMPT = """Сравни две группы доказательств из р�
 
 def compare(ev, ask, budget, progress):
     groups = defaultdict(list)
+    from .kr_v09 import CLINICAL_EXCLUSIONS
     for e in ev:
+        if e['knowledge'].get('knowledge_type') in CLINICAL_EXCLUSIONS:continue
         groups[e["provenance"]["document_id"]].append(
             {
                 k: e[k]
-                for k in ("id", "knowledge", "object", "source_quote", "statement_type")
+                for k in ("id", "knowledge", "object", "source_quote", "statement_type", "fragments") if k in e
             }
         )
 
@@ -90,6 +92,7 @@ def network(data):
             review_status=e["review_status"],
             partial_knowledge=e["knowledge"],
             source_matches=e["provenance"]["pages"],
+            fragments=e.get("fragments",[]),
         )
         for i, e in ev.items()
     ]
@@ -125,4 +128,13 @@ def network(data):
                     reason=l["reason"],
                 )
             )
+    present={n['id'] for n in nodes}
+    for a in data.get('entity_aliases',[]):
+        x,y=a['left']['id'],a['right']['id']
+        if x in present and y in present:edges.append(dict(source=x,target=y,type='synonym',status=a['status'],reason=a['reason']))
+    for b in data.get('bibliography_entries',[]):
+        nodes.append(dict(id=b['id'],label=b['description'],type='bibliography',status=b['status']))
+    for a in data.get('citation_audit',[]):
+        for ref in a['bibliography_refs']:
+            edges.append(dict(source=a['evidence_ref'],target=ref,type='cites',status=a['status']))
     return graph

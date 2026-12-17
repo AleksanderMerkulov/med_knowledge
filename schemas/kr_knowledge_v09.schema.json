@@ -1,0 +1,1954 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iacp.dvo.ru/schemas/kr_knowledge_v09.schema.json",
+  "title": "Типизированная онтология медицинских знаний v0.9",
+  "description": "Типизированные извлечённые знания. Частично известные атрибуты не домысливаются.",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/knowledge_item"
+  },
+  "$defs": {
+    "knowledge_item": {
+      "type": "object",
+      "required": [
+        "knowledge_type",
+        "kr_section",
+        "statement",
+        "details",
+        "source_quote"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Название метода/препарата без аббревиатур — полное клиническое название. Для препаратов — МНН."
+        },
+        "method_type": {
+          "type": "string",
+          "enum": [
+            "surgery",
+            "diagnostics",
+            "drug",
+            "procedure",
+            "immobilization",
+            "rehabilitation",
+            "monitoring",
+            "education",
+            "other"
+          ],
+          "description": "Тип вмешательства."
+        },
+        "diagnosis": {
+          "type": "string",
+          "description": "Нозология или ситуация применения."
+        },
+        "patient_group": {
+          "type": "string",
+          "description": "Группа пациентов (возраст, сопутствующие, тип перелома) или 'все пациенты'."
+        },
+        "goal": {
+          "type": "string",
+          "description": "Конкретная цель — с симптомами/порогами/сроками из текста, не общие фразы."
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Условия применения, если есть."
+        },
+        "contraindications": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Противопоказания, только если явно написаны в тексте."
+        },
+        "timing": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Конкретные сроки из текста ('не позднее 30 мин', '48 ч', '6–8 часов') или null."
+        },
+        "dosage": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Доза, путь введения, кратность — дословно для препаратов — или null."
+        },
+        "recommendation_type": {
+          "type": "string",
+          "enum": [
+            "recommended",
+            "not_recommended",
+            "conditional"
+          ],
+          "description": "Характер тезиса."
+        },
+        "evidence_level": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "А",
+            "В",
+            "С",
+            null
+          ],
+          "description": "УУР — только кириллица А/В/С. Заполнять, только если указан явно (в исходной статье почти всегда null; присваивается при разработке КР)."
+        },
+        "evidence_grade": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 5,
+          "description": "УДД — цифра 1–5. Заполнять, только если указан явно, иначе null."
+        },
+        "source_quote": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Точная цитата из текста (рекомендуется ≤120 символов) — ключевая фраза рекомендации."
+        },
+        "kr_section": {
+          "type": "string",
+          "enum": [
+            "abbreviations",
+            "terms",
+            "1",
+            "1.1",
+            "1.2",
+            "1.3",
+            "1.4",
+            "1.5",
+            "1.6",
+            "2",
+            "2.1",
+            "2.2",
+            "2.3",
+            "2.4",
+            "2.5",
+            "3",
+            "3.1",
+            "3.2",
+            "3.3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "quality",
+            "literature",
+            "A1",
+            "A2",
+            "A3",
+            "B",
+            "V",
+            "G"
+          ],
+          "description": "Раздел КР по типовой структуре 103н. Главное поле для раскладки знаний по документу."
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Самодостаточное утверждение, сохраняющее контекст источника."
+        },
+        "consensus": {
+          "type": "string",
+          "enum": [
+            "consistent",
+            "conflicting",
+            "single"
+          ],
+          "default": "single",
+          "description": "Согласованность источников: consistent — согласны; conflicting — противоречат (понижает УУР); single — источник один."
+        },
+        "grade_rationale": {
+          "type": "string",
+          "description": "Одна фраза: на чём основан УУР/УДД ('2 РКИ, согласованы' / 'мнение экспертов'). Для проверяемости."
+        },
+        "is_quality_criterion": {
+          "type": "boolean",
+          "default": false,
+          "description": "Попадает ли тезис в таблицу 'Критерии оценки качества медицинской помощи'."
+        },
+        "criterion_text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Формулировка для таблицы качества в прошедшем времени ('Выполнена рентгенография...'). НЕ копия statement. null, если не критерий."
+        },
+        "evidence_backed_core": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Часть тезиса, прямо подтверждаемая источниками. Ядро без экспертных надстроек. null, если весь тезис доказателен."
+        },
+        "expert_additions": {
+          "type": "array",
+          "default": [],
+          "description": "Конкретные утверждения (пороги, сроки, оргтребования), НЕ выводимые напрямую из источников. Механизм отлова фабрикованных привязок.",
+          "items": {
+            "type": "object",
+            "required": [
+              "claim",
+              "basis"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "claim": {
+                "type": "string",
+                "description": "Добавочное утверждение (напр. 'оптимум 6–8 ч для травм <24 ч')."
+              },
+              "basis": {
+                "type": "string",
+                "enum": [
+                  "expert_consensus",
+                  "evidence+expert",
+                  "guideline_cross_ref"
+                ],
+                "description": "Основание добавления."
+              }
+            }
+          }
+        },
+        "therapy_line": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Линия терапии ('1-я линия', 'альтернатива'). Из AIPSS EvidenceItem.line. Опционально."
+        },
+        "atc_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Группа АТХ (не код препарата), напр. 'M01AE'. Заполнять только если явно есть в источнике. Не обязателен по 103н, нужен для построения стандарта медпомощи."
+        },
+        "knowledge_type": {
+          "enum": [
+            "definition",
+            "etiology",
+            "pathogenesis",
+            "epidemiology",
+            "classification",
+            "clinical_manifestation",
+            "diagnostic_criterion",
+            "diagnostic_method",
+            "treatment",
+            "drug_regimen",
+            "contraindication",
+            "rehabilitation",
+            "prevention",
+            "monitoring",
+            "prognosis",
+            "study_result",
+            "care_organization",
+            "quality_criterion",
+            "clinical_algorithm",
+            "assessment_scale",
+            "abbreviation",
+            "coding",
+            "bibliography_entry",
+            "document_metadata",
+            "working_group",
+            "methodology",
+            "regulatory_reference",
+            "patient_information",
+            "not_applicable",
+            "other_description"
+          ]
+        },
+        "details": {
+          "type": "object"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "subject": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "diagnosis",
+                      "method",
+                      "drug",
+                      "symptom",
+                      "cause",
+                      "mechanism",
+                      "population",
+                      "condition",
+                      "outcome",
+                      "criterion",
+                      "classification",
+                      "concept",
+                      "action",
+                      "scale",
+                      "code",
+                      "organization",
+                      "source",
+                      "reference",
+                      "evidence"
+                    ]
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "type",
+                  "label"
+                ]
+              },
+              "predicate": {
+                "enum": [
+                  "causes",
+                  "has_symptom",
+                  "has_subtype",
+                  "diagnosed_by",
+                  "treated_by",
+                  "indicated_for",
+                  "contraindicated_for",
+                  "precedes",
+                  "requires",
+                  "has_outcome",
+                  "supported_by",
+                  "contradicts",
+                  "cites",
+                  "defines",
+                  "has_code",
+                  "has_mechanism",
+                  "measured_by",
+                  "has_factor"
+                ]
+              },
+              "object": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "diagnosis",
+                      "method",
+                      "drug",
+                      "symptom",
+                      "cause",
+                      "mechanism",
+                      "population",
+                      "condition",
+                      "outcome",
+                      "criterion",
+                      "classification",
+                      "concept",
+                      "action",
+                      "scale",
+                      "code",
+                      "organization",
+                      "source",
+                      "reference",
+                      "evidence"
+                    ]
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "type",
+                  "label"
+                ]
+              },
+              "qualifiers": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "subject",
+              "predicate",
+              "object"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "predicate": {
+                      "const": "has_symptom"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "subject": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "diagnosis"
+                          ]
+                        }
+                      }
+                    },
+                    "object": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "symptom"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "predicate": {
+                      "const": "has_subtype"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "subject": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "diagnosis",
+                            "classification",
+                            "concept"
+                          ]
+                        }
+                      }
+                    },
+                    "object": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "diagnosis",
+                            "classification",
+                            "concept"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "predicate": {
+                      "const": "diagnosed_by"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "subject": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "diagnosis",
+                            "condition",
+                            "symptom"
+                          ]
+                        }
+                      }
+                    },
+                    "object": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "method",
+                            "criterion",
+                            "scale"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "predicate": {
+                      "const": "treated_by"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "subject": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "diagnosis",
+                            "condition",
+                            "symptom"
+                          ]
+                        }
+                      }
+                    },
+                    "object": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "method",
+                            "drug",
+                            "action"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "predicate": {
+                      "const": "indicated_for"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "subject": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "method",
+                            "drug",
+                            "action"
+                          ]
+                        }
+                      }
+                    },
+                    "object": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "diagnosis",
+                            "condition",
+                            "population",
+                            "symptom"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "predicate": {
+                      "const": "contraindicated_for"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "subject": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "method",
+                            "drug",
+                            "action"
+                          ]
+                        }
+                      }
+                    },
+                    "object": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "diagnosis",
+                            "condition",
+                            "population"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "predicate": {
+                      "const": "precedes"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "subject": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "action",
+                            "method",
+                            "mechanism",
+                            "condition"
+                          ]
+                        }
+                      }
+                    },
+                    "object": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "action",
+                            "method",
+                            "mechanism",
+                            "condition",
+                            "outcome"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "predicate": {
+                      "const": "has_code"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "subject": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "diagnosis",
+                            "method",
+                            "drug",
+                            "concept"
+                          ]
+                        }
+                      }
+                    },
+                    "object": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "code"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "predicate": {
+                      "const": "supported_by"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "object": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "evidence",
+                            "source",
+                            "reference"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "predicate": {
+                      "const": "cites"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "object": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "source",
+                            "reference"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "definition"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "term": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "definition": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "term",
+                  "definition"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "etiology"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "cause": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "mechanism": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "cause"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "pathogenesis"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mechanism": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "trigger": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "consequence": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "mechanism"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "epidemiology"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "metric": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "population": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "period": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "geography": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "metric",
+                  "value"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "classification"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "class_name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "criterion": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "parent": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "class_name"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "clinical_manifestation"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "manifestation": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "stage": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "severity": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "frequency": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "manifestation"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "diagnostic_criterion"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "criterion": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "threshold": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "interpretation": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "criterion"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "diagnostic_method"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "procedure": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "interpretation": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "procedure"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "treatment"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "intervention": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sequence": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "outcome": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "intervention"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "drug_regimen"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "medication": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dose": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "route": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "frequency": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "duration": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "concentration": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "medication"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "contraindication"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "restriction": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "intervention": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "restriction"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "rehabilitation"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "intervention": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "timing": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "intervention"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "prevention"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "intervention": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "timing": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "intervention"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "monitoring"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "intervention": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "interval": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "duration": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "trigger": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "intervention"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "prognosis"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "factor": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "timepoint": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "outcome"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "study_result"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "effect": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "comparator": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "interval": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sample_size": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "timepoint": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "design": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "outcome"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "care_organization"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "arrangement": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "setting": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "specialist": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "arrangement"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "quality_criterion"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "criterion": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "phase": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "measurable": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "criterion"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "clinical_algorithm"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "nodes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "kind": {
+                          "enum": [
+                            "action",
+                            "condition",
+                            "decision",
+                            "result",
+                            "monitoring",
+                            "end"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "kind"
+                      ]
+                    }
+                  },
+                  "edges": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "target": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "condition": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "target"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "title",
+                  "nodes",
+                  "edges"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "assessment_scale"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "calculation": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "interpretation": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "range": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "meaning": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "range",
+                        "meaning"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "abbreviation"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "short": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "expansion": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "short",
+                  "expansion"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "coding"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "code",
+                  "label"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "bibliography_entry"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "number": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "doi": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "pmid": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "number",
+                  "reference"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "document_metadata"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "document_type": {
+                    "enum": [
+                      "guideline",
+                      "study",
+                      "review",
+                      "other"
+                    ]
+                  },
+                  "year": {
+                    "type": "integer",
+                    "minimum": 1900,
+                    "maximum": 2100
+                  },
+                  "icd_codes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "age_category": {
+                    "enum": [
+                      "adults",
+                      "children",
+                      "mixed"
+                    ]
+                  },
+                  "developer_org": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "title",
+                  "document_type"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "working_group"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "affiliation": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "conflict_of_interest": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "role": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "methodology"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scale": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "criterion": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "description"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "regulatory_reference"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "number": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "date": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "reference"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "patient_information"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "information": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "information"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "not_applicable"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "scope": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "scope",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "knowledge_type": {
+                "const": "other_description"
+              }
+            },
+            "required": [
+              "knowledge_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "description"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

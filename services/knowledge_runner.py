@@ -12,7 +12,7 @@ def get_schema(target):
     schema_validator(schema)
     return schema
 
-class Cancelled(RuntimeError): pass
+class Cancelled(RuntimeError): cancelled=True
 
 def run_knowledge(job,stage,payload):
     schema=get_schema(job.target)
@@ -36,5 +36,7 @@ def run_knowledge(job,stage,payload):
         except Exception as exc:
             log.level='ERROR'; log.details.update({'error':str(exc),'elapsed_seconds':time.monotonic()-started}); log.save(update_fields=['details','level']); raise
     try:
+        from .typed_knowledge import is_typed, extract
+        if stage==2 and is_typed(schema):return extract(payload,schema,ask)
         return {2:extract_theses,3:build_graph,4:normalize_graph}[stage](payload,schema,ask)
     finally: client.close()

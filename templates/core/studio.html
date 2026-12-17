@@ -7,7 +7,7 @@
 <p>Исследовательский черновик · {{ run.status }} · Каждое сохранение создаёт версию. Сохраняйте по одной карточке за раз.</p>
 {% if stale %}<p class="alert alert-warning">Входные графы изменились. В этой ветке используются прежние версии.</p>{% endif %}
 <div class="row g-3"><aside class="col-lg-3"><div class="card sticky-top p-3" style="max-height:90vh;overflow:auto">
-<a class="btn btn-primary" href="{% url 'kr_download' run.pk 'docx' %}">Скачать DOCX</a>
+<a class="btn btn-primary" href="{% url 'kr_download' run.pk 'docx' %}">DOCX · экспертный</a><a class="btn btn-outline-primary mt-2" href="{% url 'kr_download' run.pk 'docx_clean' %}">DOCX · чистовой проект</a>
 <div class="d-flex gap-3 py-2"><a href="{% url 'kr_download' run.pk 'md' %}">Markdown</a><a href="{% url 'kr_json' run.pk %}">JSON</a></div>
 <a href="#graph">Междокументный граф</a><a href="#checks">Проверки · {{ issues|length }} / {{ errors|length }}</a><hr>
 {% for s in sections %}<a class="small mb-2" href="#{{ s.id }}">{{ s.id }} · {{ s.title|truncatechars:52 }} ({{ s.rows|length }})</a>{% endfor %}</div></aside>
@@ -17,17 +17,19 @@
 {% if errors %}<details><summary>Строгий JSON рекомендаций недоступен · {{ errors|length }}</summary>{% for e in errors %}<div>{{ e }}</div>{% endfor %}</details>{% else %}<a href="{% url 'kr_download' run.pk 'strict' %}">Строгий JSON рекомендаций и доказательств</a>{% endif %}</div>
 {% for s in sections %}<section class="card p-3 mb-3" id="{{ s.id }}"><h2 class="h5">{{ s.id }} · {{ s.title }}</h2>
 {% if s.id == 'literature' %}{% for d in run.payload.documents %}<form method="post" class="mb-3">{% csrf_token %}<input type="hidden" name="doc" value="{{ d.id }}"><a href="{% url 'pdf' d.id %}" target="_blank" rel="noopener">{{ d.filename }}</a><textarea name="citation" class="form-control">{{ d.citation }}</textarea><button name="op" value="cite" class="btn btn-sm btn-outline-primary">Сохранить описание</button></form>{% endfor %}
+{% if run.payload.bibliography_entries %}<h3 class="h6">Библиография из исходных документов (косвенные ссылки)</h3>{% for b in run.payload.bibliography_entries %}<p>Документ #{{ b.document_id }} · № {{ b.number }} · {{ b.status }} · {{ b.description }}</p>{% endfor %}{% endif %}
+{% if run.payload.citation_audit %}<details><summary>Проверка соответствия ссылок</summary>{% for a in run.payload.citation_audit %}<form method="post" class="border-top py-2">{% csrf_token %}<input type="hidden" name="citation_id" value="{{ a.id }}"><b>№ {{ a.number }} · {{ a.status }}</b> {{ a.reason }}<small>{{ a.evidence_ref }} · {{ a.bibliography_refs }}</small><textarea name="reason" class="form-control" required placeholder="Обоснование">{{ a.reason }}</textarea><select name="status"><option value="reviewed">Номер проверен (не содержание первичной статьи)</option><option value="possible_mismatch">Несоответствие</option><option value="missing">Не найдена</option><option value="ambiguous">Неоднозначная</option></select><button name="op" value="citation_review" class="btn btn-sm btn-outline-primary">Сохранить</button></form>{% endfor %}</details>{% endif %}
 {% else %}
 {% if s.id in routes %}<form method="post" class="mb-2">{% csrf_token %}<input type="hidden" name="sid" value="{{ s.id }}"><button name="op" value="regenerate" class="btn btn-sm btn-outline-secondary">Сгенерировать раздел заново в новой версии · LLM</button></form>{% endif %}
-{% for t in s.rows %}<article class="py-2 border-top"><small class="text-primary">{{ t.kind }} · {{ t.review_status }} · {{ t.provenance }}</small><div style="white-space:pre-wrap">{{ t.statement }}</div>{{ t.comment }}
-{% for e in t.sources %}<details><summary>{{ e.provenance.filename }} · цитата</summary><blockquote>{{ e.source_quote }}</blockquote>{% for m in e.provenance.pages %}<a href="{% url 'pdf' e.provenance.document_id %}#page={{ m.page }}" target="_blank" rel="noopener">стр. {{ m.page }}</a> {% endfor %}</details>{% endfor %}
+{% for t in s.rows %}<article class="py-2 border-top"><small class="text-primary">{{ t.knowledge_type|default:t.kind }} · {{ t.review_status }} · {{ t.provenance }}</small><div style="white-space:pre-wrap">{{ t.statement }}</div>{{ t.comment }}{% if t.source_reported_grades %}<div class="small">Уровни источников: {{ t.source_reported_grades }}</div>{% endif %}{% if t.structured_data %}<details><summary>Структурированные данные</summary><pre>{{ t.structured_json }}</pre></details>{% endif %}
+{% for e in t.sources %}<details><summary>{{ e.provenance.filename }} · цитата</summary><blockquote>{{ e.source_quote }}</blockquote>{% for f in e.fragments %}<div class="small">Стр. {{ f.page }} · {{ f.role }}</div><blockquote>{{ f.quote }}</blockquote>{% endfor %}{% for m in e.provenance.pages %}<a href="{% url 'pdf' e.provenance.document_id %}#page={{ m.page }}" target="_blank" rel="noopener">стр. {{ m.page }}</a> {% endfor %}</details>{% endfor %}
 <details><summary>Изменить и проверить</summary>{% include 'core/kr_form.html' %}</details></article>{% endfor %}
 <details class="mt-2 text-primary"><summary>+ {% if s.id == 'quality' %}Критерий качества{% elif s.id == 'B' %}Алгоритм врача{% elif s.id == 'G' %}Шкала{% else %}Экспертный текст{% endif %}</summary>{% include 'core/kr_form.html' with t=None %}</details>
 {% endif %}</section>{% endfor %}
 <details class="card p-3 mb-3"><summary>Проверить дизайн исследования и УДД отдельных доказательств</summary>
 <p>Правка сбрасывает оценки и подтверждение связанных рекомендаций. Сведения из методологического фрагмента доступны в исходном отчёте.</p>
 {% for e in run.payload.evidence_units %}<details class="border-top py-2"><summary>{{ e.provenance.filename }} · {{ e.object|truncatechars:90 }}</summary>
-<blockquote>{{ e.source_quote }}</blockquote>{{ e.design_evidence.quote }}
+<blockquote>{{ e.source_quote }}</blockquote>{% for f in e.fragments %}<div class="small">Стр. {{ f.page }} · {{ f.role }}</div><blockquote>{{ f.quote }}</blockquote>{% endfor %}{{ e.design_evidence.quote }}
 <form method="post">{% csrf_token %}<input type="hidden" name="eid" value="{{ e.id }}">
 Название публикации<input class="form-control" name="title" value="{{ e.source.title|default_if_none:'' }}" required>
 Дизайн <select name="design" required><option value="">Выберите</option>{% for d in designs %}<option {% if e.source.study_design == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
@@ -55,6 +57,7 @@ const mapBox=document.getElementById('map');
 if(!window.cytoscape)mapBox.textContent='Не удалось загрузить Cytoscape. Список связей доступен ниже.';
 else {
 const g=JSON.parse(document.getElementById('network').textContent);
+if(g.nodes.length>700||g.edges.length>2500){mapBox.textContent='Граф большой. Выберите граф отдельного документа на стадии 4 или просмотрите связи в списке ниже.';}else{
 const cy=cytoscape({container:mapBox,elements:[...g.nodes,...g.edges].map(data=>({data})),layout:{name:'cose',animate:false,randomize:true},style:[
 {selector:'node',style:{label:n=>n.data('label').slice(0,32),'background-color':'#23847a','font-size':10}},
 {selector:'node[type="document"]',style:{shape:'rectangle','background-color':'#16335c',width:60}},
@@ -64,5 +67,6 @@ const cy=cytoscape({container:mapBox,elements:[...g.nodes,...g.edges].map(data=>
 {selector:'edge[type="conflict"]',style:{'line-color':'#b62236'}},
 {selector:'edge[status="pending"]',style:{'line-style':'dashed'}}]});
 cy.on('tap','node,edge',e=>document.getElementById('info').textContent=JSON.stringify(e.target.data(),null,2))
+}
 }
 </script>{% endblock %}

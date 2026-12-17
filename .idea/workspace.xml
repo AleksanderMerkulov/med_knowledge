@@ -4,20 +4,48 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="8f76e070-3f07-4f32-a105-479b7aff1433" name="Changes" comment="init v0.5 - Переработал механизм извлечения тезисов // увеличил размер входных чанков. -- ИТОГИ: перерботка улучшило качество извлечения тезисов">
-      <change afterPath="$PROJECT_DIR$/UPDATE_v0.8.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/core/studio.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/core/test_studio.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/cross_kr.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/services/publication.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/templates/core/kr_form.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/templates/core/studio.html" afterDir="false" />
+    <list default="true" id="8f76e070-3f07-4f32-a105-479b7aff1433" name="Changes" comment="init v0.8 - Переработал механизм извлечения тезисов // увеличил размер входных чанков. -- ИТОГИ: перерботка улучшило качество извлечения тезисов">
+      <change afterPath="$PROJECT_DIR$/UPDATE_v0.9.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/core/test_v09.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prompts/extract_v09.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prompts/graph_v09.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prompts/verify_v09.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/schemas/kr_document_v09.schema.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/schemas/kr_knowledge_v09.schema.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/services/kr_v09.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/services/normalize_v09.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/services/section_support.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/services/typed_knowledge.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/services/word_v09.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/test_v09.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/static/core/graph_view.js" beforeDir="false" afterPath="$PROJECT_DIR$/core/static/core/graph_view.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/studio.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/studio.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/test_studio.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/test_studio.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/core/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/urls.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/views.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prompts/kr_route.txt" beforeDir="false" afterPath="$PROJECT_DIR$/prompts/kr_route.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prompts/kr_synthesize.txt" beforeDir="false" afterPath="$PROJECT_DIR$/prompts/kr_synthesize.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/cross_kr.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/cross_kr.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/editor_v04.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/editor_v04.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/extraction.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/extraction.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/knowledge.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/knowledge.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/knowledge_runner.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/knowledge_runner.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/kr_builder.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/kr_builder.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/services/kr_runner.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/kr_runner.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/manual_edit.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/manual_edit.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/publication.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/publication.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/semantic_graph.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/semantic_graph.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/templates/core/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/core/base.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/core/home.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/core/home.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/core/kr_form.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/core/kr_form.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/templates/core/kr_run.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/core/kr_run.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/core/ontologies.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/core/ontologies.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/core/project.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/core/project.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/core/recommendations.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/core/recommendations.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/core/result.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/core/result.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/core/studio.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/core/studio.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -115,7 +143,9 @@
       <updated>1797221875415</updated>
       <workItem from="1797221879645" duration="8923000" />
       <workItem from="1797326418955" duration="2481000" />
-      <workItem from="1797402855878" duration="6206000" />
+      <workItem from="1797402855878" duration="8413000" />
+      <workItem from="1797432248486" duration="9000" />
+      <workItem from="1797506936275" duration="1195000" />
     </task>
     <task id="LOCAL-00001" summary="init v0.2">
       <option name="closed" value="true" />
@@ -141,7 +171,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797416025368</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="init v0.8 - Переработал механизм извлечения тезисов // увеличил размер входных чанков. -- ИТОГИ: перерботка улучшило качество извлечения тезисов">
+      <option name="closed" value="true" />
+      <created>1797430217110</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1797430217110</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -151,6 +189,7 @@
     <MESSAGE value="init v0.2" />
     <MESSAGE value="init v0.5 - добавил стадию формирования документа и общего графа знаний из тезисов." />
     <MESSAGE value="init v0.5 - Переработал механизм извлечения тезисов // увеличил размер входных чанков. -- ИТОГИ: перерботка улучшило качество извлечения тезисов" />
-    <option name="LAST_COMMIT_MESSAGE" value="init v0.5 - Переработал механизм извлечения тезисов // увеличил размер входных чанков. -- ИТОГИ: перерботка улучшило качество извлечения тезисов" />
+    <MESSAGE value="init v0.8 - Переработал механизм извлечения тезисов // увеличил размер входных чанков. -- ИТОГИ: перерботка улучшило качество извлечения тезисов" />
+    <option name="LAST_COMMIT_MESSAGE" value="init v0.8 - Переработал механизм извлечения тезисов // увеличил размер входных чанков. -- ИТОГИ: перерботка улучшило качество извлечения тезисов" />
   </component>
 </project>

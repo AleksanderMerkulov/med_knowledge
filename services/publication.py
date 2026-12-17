@@ -94,6 +94,9 @@ def inspect(data):
     for d in data["documents"]:
         if not all(d["metadata"].get(k) for k in ("title", "year", "authors")):
             issues.append("Неполная библиография • " + d["filename"])
+    for a in data.get('citation_audit',[]):
+        if a['status'] not in ('linked_unverified','reviewed'):
+            issues.append(f"Ссылка № {a['number']} • {a['status']} • {a.get('reason','')}")
     return strict, errors, issues
 
 
@@ -180,20 +183,11 @@ def lines(data):
 
 
 def export(data, fmt):
+    if fmt in ("docx","docx_clean"):
+        from .word_v09 import docx
+        return docx(data,clean_mode=fmt=="docx_clean")
     if fmt == "md":
         return "\n\n".join(
             ("#" * (level + 1) + " " if level >= 0 else "") + text
             for level, text in lines(data)
         )
-    from docx import Document
-
-    doc = Document()
-    for level, text in lines(data):
-        text = re.sub("[\x00-\x08\x0b-\x0c\x0e-\x1f]", "", text)
-        if level >= 0:
-            doc.add_heading(text, level)
-        else:
-            doc.add_paragraph(text)
-    out = io.BytesIO()
-    doc.save(out)
-    return out.getvalue()

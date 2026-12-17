@@ -1,6 +1,6 @@
 """Non-destructive editors for chunks, schema fields, and normalization decisions."""
 import copy, json
-from .knowledge import digest, canonical, knowledge_of, FIELDS, norm
+from .knowledge import digest, canonical, knowledge_of, FIELDS, norm, clinical_signature
 from .semantic_graph import attach_semantic, SUPPORTED
 
 
@@ -78,11 +78,20 @@ def decide_normalization(payload, kind, index, decision, reason):
     entry=out[kind][index]; ids=entry.get('claim_ids',[])
     valid={c['id']:c for c in out['cards'] if c.get('review_status') in SUPPORTED}
     if len(set(ids))<2 or not set(ids)<=set(valid): raise ValueError('Участники больше не подтверждены.')
+    if kind=='operations' and entry.get('type')=='entity_synonym':
+        if decision not in ('accept','reject','reset'):raise ValueError('Неизвестное решение.')
+        from .semantic_graph import semantic_graph
+        nodes={n['id']:n for n in semantic_graph(list(valid.values()))['nodes']}
+        if any(x['id'] not in nodes for x in (entry['left'],entry['right'])):raise ValueError('Сущности изменились. Пересчитайте нормализацию.')
+        status={'accept':'APPLIED','reject':'REJECTED','reset':'REVIEW_REQUIRED'}[decision]
+        entry.setdefault('decision_history',[]).append({'from':entry.get('status'),'to':status,'reason':reason})
+        entry['status']=status
+        return attach_semantic(out,4)
     if kind=='operations':
         if entry.get('type')!='group_duplicates' or decision not in ('accept','reject','reset'): raise ValueError('Недопустимая операция.')
         if decision=='accept':
             # Keep all clinical qualifiers exactly equal; allow expert-confirmed equivalent wording only.
-            signatures={canonical([valid[i]['statement_type'],{f:knowledge_of(valid[i]).get(f) for f in FIELDS}]) for i in ids}
+            signatures={canonical([valid[i]['statement_type'],clinical_signature(valid[i])]) for i in ids}
             if len(signatures)!=1: raise ValueError('Различаются структурированные условия. Сначала уточните карточки; объединение запрещено.')
             if any(set(g['claim_ids']) & set(ids) and set(g['claim_ids'])!=set(ids) and len(g['claim_ids'])>1 for g in out.get('groups',[])): raise ValueError('Утверждения уже входят в другую группу.')
         out['groups']=[g for g in out.get('groups',[]) if not ((decision=='accept' and set(g['claim_ids']) & set(ids)) or set(g['claim_ids'])==set(ids))]
